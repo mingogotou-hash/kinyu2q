@@ -299,6 +299,30 @@
   }
   .btn-shuffle:hover { border-color: var(--accent2); color: var(--accent2); }
 
+  .btn-wrong-only {
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+  .btn-wrong-only:hover { background: var(--red); color: #fff; }
+  .btn-wrong-only:disabled { opacity: 0.3; cursor: default; }
+
+  /* ── 累計正答率バッジ ── */
+  .history-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .history-badge.good  { border-color: var(--green); color: var(--green); }
+  .history-badge.bad   { border-color: var(--red);   color: var(--red); }
+  .history-badge.mid   { border-color: var(--accent2); color: var(--accent2); }
+
   /* ── 結果画面 ── */
   #result-screen {
     display: none;
@@ -382,6 +406,7 @@
     .progress-text { font-size: 12px; }
     .score-pill { font-size: 12px; }
     .btn-shuffle { padding: 7px 10px; font-size: 11px; }
+    .btn-wrong-only { padding: 7px 10px; font-size: 11px; }
     .kbd-hint { display: none; }
     .swipe-hint { display: block; }
     .result-score { font-size: 64px; }
@@ -404,7 +429,8 @@
       <span class="ok" id="scoreOk">✓ 0</span>
       <span class="ng" id="scoreNg">✗ 0</span>
     </div>
-    <button class="btn btn-shuffle" onclick="shuffle()">🔀 シャッフル</button>
+    <button class="btn btn-shuffle" onclick="shuffleAndStart()">🔀 シャッフル</button>
+    <button class="btn btn-wrong-only" id="btnWrongOnly" onclick="startWrongOnly()">❌ 不正解のみ</button>
   </div>
 
   <div id="quiz-area"></div>
@@ -815,36 +841,117 @@ const ALL_Q = [
 ];
 
 // ════════════════════════════════════════
+// localStorage による記録管理
+// key: "kinyu2q_history"
+// 構造: { [問題インデックス]: { ok: number, ng: number } }
+// ════════════════════════════════════════
+const STORAGE_KEY = 'kinyu2q_history';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveHistory(h) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(h)); } catch {}
+}
+function recordResult(qIndex, isCorrect) {
+  const h = loadHistory();
+  if (!h[qIndex]) h[qIndex] = { ok: 0, ng: 0 };
+  isCorrect ? h[qIndex].ok++ : h[qIndex].ng++;
+  saveHistory(h);
+}
+function getRecord(qIndex) {
+  const h = loadHistory();
+  return h[qIndex] || { ok: 0, ng: 0 };
+}
+function getWrongIndexes() {
+  const h = loadHistory();
+  return ALL_Q.map((_, i) => i).filter(i => {
+    const r = h[i];
+    return r && r.ng > 0 && r.ok <= r.ng; // 不正解が正解以上ある問題
+  });
+}
+
+// ════════════════════════════════════════
 // State
 // ════════════════════════════════════════
-let questions = [...ALL_Q];
+let questions = [];       // 現在の出題リスト（問題インデックス付き）
 let current = 0;
 let revealed = false;
 let correct = 0;
 let wrong = 0;
 let selectedCat = "全て";
+let wrongOnlyMode = false;
 const catStats = {};
+
+function doShuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 function getCategories() {
   const cats = [...new Set(ALL_Q.map(q => q.cat))];
   return ["全て", ...cats];
 }
 
+function buildQuestionList() {
+  let idxs;
+  if (wrongOnlyMode) {
+    idxs = getWrongIndexes();
+    if (idxs.length === 0) {
+      alert('不正解の記録がありません。\n全問出題モードに戻ります。');
+      wrongOnlyMode = false;
+      updateModeButtons();
+      idxs = ALL_Q.map((_, i) => i);
+    }
+  } else {
+    idxs = selectedCat === "全て"
+      ? ALL_Q.map((_, i) => i)
+      : ALL_Q.map((_, i) => i).filter(i => ALL_Q[i].cat === selectedCat);
+  }
+  return doShuffle(idxs);
+}
+
 function filterQuestions() {
-  questions = selectedCat === "全て"
-    ? [...ALL_Q]
-    : ALL_Q.filter(q => q.cat === selectedCat);
+  const idxs = buildQuestionList();
+  questions = idxs;
   current = 0; revealed = false; correct = 0; wrong = 0;
+  Object.keys(catStats).forEach(k => delete catStats[k]);
+  updateWrongOnlyBtn();
   render();
 }
 
-function shuffle() {
-  for (let i = questions.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [questions[i], questions[j]] = [questions[j], questions[i]];
-  }
-  current = 0; revealed = false; correct = 0; wrong = 0;
-  render();
+function shuffleAndStart() {
+  wrongOnlyMode = false;
+  updateModeButtons();
+  filterQuestions();
+}
+
+function startWrongOnly() {
+  wrongOnlyMode = true;
+  updateModeButtons();
+  // カテゴリ選択を「全て」に戻す
+  selectedCat = "全て";
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.cat-btn')?.classList.add('active');
+  filterQuestions();
+}
+
+function updateModeButtons() {
+  const btn = document.getElementById('btnWrongOnly');
+  if (btn) btn.style.background = wrongOnlyMode ? 'var(--red)' : 'transparent';
+  if (btn) btn.style.color = wrongOnlyMode ? '#fff' : 'var(--red)';
+}
+
+function updateWrongOnlyBtn() {
+  const btn = document.getElementById('btnWrongOnly');
+  if (!btn) return;
+  const count = getWrongIndexes().length;
+  btn.textContent = `❌ 不正解のみ${count > 0 ? `（${count}）` : ''}`;
+  btn.disabled = count === 0;
 }
 
 // ════════════════════════════════════════
@@ -864,8 +971,19 @@ function render() {
   }
   rs.classList.remove('show');
 
-  const q = questions[current];
+  const qIdx = questions[current];
+  const q = ALL_Q[qIdx];
   const diffLabel = { easy: "基礎", normal: "標準", hard: "難" }[q.diff];
+
+  // 累計記録バッジ
+  const rec = getRecord(qIdx);
+  const total = rec.ok + rec.ng;
+  let badgeClass = '', badgeText = '初回';
+  if (total > 0) {
+    const pct = Math.round(rec.ok / total * 100);
+    badgeText = `${rec.ok}/${total} (${pct}%)`;
+    badgeClass = pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'bad';
+  }
 
   qa.innerHTML = `
     <div class="card" id="qcard">
@@ -873,6 +991,7 @@ function render() {
         <span class="q-num">Q${current + 1}</span>
         <span class="cat-tag">${q.cat}</span>
         <span class="diff ${q.diff}">${diffLabel}</span>
+        <span class="history-badge ${badgeClass}" title="累計正答率">${badgeText}</span>
       </div>
       <div class="question">${q.q}</div>
       <div class="answer-area" id="answerArea">
@@ -907,8 +1026,12 @@ function mark(isCorrect) {
   const card = document.getElementById('qcard');
   card.classList.add(isCorrect ? 'correct' : 'wrong');
 
-  // 統計
-  const cat = questions[current].cat;
+  // localStorage に記録
+  const qIdx = questions[current];
+  recordResult(qIdx, isCorrect);
+
+  // セッション統計
+  const cat = ALL_Q[qIdx].cat;
   if (!catStats[cat]) catStats[cat] = { ok: 0, ng: 0 };
   isCorrect ? catStats[cat].ok++ : catStats[cat].ng++;
 
@@ -934,7 +1057,6 @@ function showResult() {
   const total = correct + wrong;
   const pct = total > 0 ? Math.round(correct / total * 100) : 0;
 
-  // カテゴリ別集計
   let barsHTML = '';
   Object.entries(catStats).forEach(([cat, s]) => {
     const t = s.ok + s.ng;
@@ -952,19 +1074,38 @@ function showResult() {
                   pct >= 70 ? "💪 あと一歩。苦手分野を重点的に" :
                               "📖 基礎から再確認しよう";
 
+  const wrongCount = getWrongIndexes().length;
+  const wrongBtn = wrongCount > 0
+    ? `<button class="btn-restart" style="background:var(--red);margin-top:10px" onclick="startWrongOnly()">❌ 不正解 ${wrongCount}問 だけ再挑戦</button>`
+    : '';
+
   rs.innerHTML = `
     <div style="color:var(--muted);font-size:13px">最終スコア</div>
     <div class="result-score">${pct}<span style="font-size:32px">%</span></div>
     <div class="result-label">${correct} 問正解 / ${total} 問中　　${comment}</div>
     <div class="result-bars">${barsHTML}</div>
     <button class="btn-restart" onclick="restart()">🔄 もう一度チャレンジ</button>
+    ${wrongBtn}
+    <div style="margin-top:24px">
+      <button onclick="resetHistory()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 16px;border-radius:8px;font-size:12px;cursor:pointer;font-family:var(--font-jp)">🗑 記録をリセット</button>
+    </div>
   `;
 }
 
 function restart() {
+  wrongOnlyMode = false;
+  updateModeButtons();
   current = 0; revealed = false; correct = 0; wrong = 0;
   Object.keys(catStats).forEach(k => delete catStats[k]);
   filterQuestions();
+}
+
+function resetHistory() {
+  if (confirm('すべての記録をリセットしますか？')) {
+    localStorage.removeItem(STORAGE_KEY);
+    updateWrongOnlyBtn();
+    alert('記録をリセットしました。');
+  }
 }
 
 // ════════════════════════════════════════
@@ -1004,10 +1145,11 @@ document.addEventListener('keydown', e => {
 });
 
 // ════════════════════════════════════════
-// Init
+// Init（起動時にシャッフルして開始）
 // ════════════════════════════════════════
 buildCatBar();
-render();
+updateWrongOnlyBtn();
+filterQuestions(); // buildQuestionList内でdoShuffleが走るので自動シャッフル
 </script>
 </body>
 </html>
