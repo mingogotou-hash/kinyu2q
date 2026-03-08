@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>金融業務2級 一問一答</title>
+<style>
+  :root {
+    --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "游ゴシック", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+    --font-num: "SF Pro Display", "Helvetica Neue", "Arial", sans-serif;
+    --bg: #0f1923;
+    --surface: #18293a;
+    --card: #1e3448;
+    --border: #2a4460;
+    --accent: #00c9a7;
+    --accent2: #ffc857;
+    --red: #ff5c5c;
+    --green: #3dd68c;
+    --text: #e8f0f7;
+    --muted: #7a99b8;
+    --correct-bg: #0d3325;
+    --wrong-bg: #3a1010;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-jp);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── ヘッダー ── */
+  header {
+    width: 100%;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--font-num);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .logo span { color: var(--accent2); }
+
+  .category-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .cat-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-jp);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all .18s;
+    white-space: nowrap;
+  }
+  .cat-btn:hover, .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0f1923;
+    font-weight: 700;
+  }
+  .cat-btn.active { box-shadow: 0 0 10px var(--accent)44; }
+
+  /* ── メインレイアウト ── */
+  main {
+    width: 100%;
+    max-width: 780px;
+    padding: 28px 20px 60px;
+    flex: 1;
+  }
+
+  /* ── 進捗バー ── */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width .4s ease;
+  }
+  .progress-text {
+    font-family: var(--font-num);
+    font-size: 14px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .score-pill {
+    display: flex;
+    gap: 10px;
+    font-family: var(--font-num);
+    font-size: 13px;
+  }
+  .score-pill .ok { color: var(--green); }
+  .score-pill .ng { color: var(--red); }
+
+  /* ── カード ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 30px 24px;
+    margin-bottom: 18px;
+    transition: border-color .25s;
+  }
+  .card.correct { background: var(--correct-bg); border-color: var(--green); }
+  .card.wrong   { background: var(--wrong-bg);   border-color: var(--red); }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .q-num {
+    font-family: var(--font-num);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cat-tag {
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .diff {
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 12px;
+    margin-left: auto;
+  }
+  .diff.easy   { background: #0d3325; color: var(--green); }
+  .diff.normal { background: #3a2e00; color: var(--accent2); }
+  .diff.hard   { background: #3a1010; color: var(--red); }
+
+  .question {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.65;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+  .question .blank {
+    display: inline-block;
+    background: var(--border);
+    color: transparent;
+    border-radius: 4px;
+    min-width: 80px;
+    padding: 0 8px;
+    transition: all .3s;
+  }
+  .question .blank.revealed {
+    background: var(--accent)22;
+    color: var(--accent2);
+    border: 1px solid var(--accent)55;
+  }
+
+  /* ── 答えエリア ── */
+  .answer-area {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height .4s ease, opacity .3s;
+    opacity: 0;
+  }
+  .answer-area.open {
+    max-height: 400px;
+    opacity: 1;
+  }
+  .answer-box {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .answer-box .label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .answer-box .value {
+    color: var(--accent2);
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .answer-box .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .goryo-box {
+    background: #1a1500;
+    border: 1px dashed var(--accent2)66;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--accent2);
+    margin-bottom: 14px;
+  }
+  .goryo-box::before { content: "🎵 "; }
+
+  /* ── ボタン群 ── */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-family: var(--font-jp);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all .18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-reveal {
+    background: var(--accent);
+    color: #0f1923;
+  }
+  .btn-reveal:hover { background: #00e0ba; box-shadow: 0 0 16px var(--accent)66; }
+
+  .btn-ok {
+    background: var(--correct-bg);
+    border: 1px solid var(--green);
+    color: var(--green);
+  }
+  .btn-ok:hover { background: var(--green); color: #0f1923; }
+
+  .btn-ng {
+    background: var(--wrong-bg);
+    border: 1px solid var(--red);
+    color: var(--red);
+  }
+  .btn-ng:hover { background: var(--red); color: #fff; }
+
+  .btn-next {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    flex: 2;
+  }
+  .btn-next:hover { background: var(--accent)22; }
+
+  .btn-shuffle {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+  .btn-shuffle:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── 結果画面 ── */
+  #result-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  #result-screen.show { display: block; }
+  .result-score {
+    font-family: var(--font-num);
+    font-size: 80px;
+    font-weight: 700;
+    color: var(--accent2);
+    line-height: 1;
+    margin: 20px 0 8px;
+  }
+  .result-label { color: var(--muted); font-size: 14px; margin-bottom: 30px; }
+  .result-bars { text-align: left; max-width: 480px; margin: 0 auto 32px; }
+  .result-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 13px; }
+  .result-bar-name { width: 100px; color: var(--muted); font-size: 12px; }
+  .result-bar-bg { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .result-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .result-bar-pct { width: 36px; text-align: right; font-family: var(--font-num); font-size: 14px; color: var(--text); }
+
+  .btn-restart {
+    background: var(--accent);
+    color: #0f1923;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-jp);
+  }
+  .btn-restart:hover { background: #00e0ba; }
+
+  /* ── 空状態 ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+  /* ── キーボードヒント ── */
+  .kbd-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--border);
+    margin-top: 16px;
+  }
+  kbd {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: monospace;
+    font-size: 11px;
+  }
+
+  /* ── スマホ最適化 ── */
+  .swipe-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+    display: none;
+  }
+  @media (max-width: 600px) {
+    header { padding: 10px 14px; gap: 10px; }
+    .logo { font-size: 18px; }
+    .cat-btn { font-size: 10px; padding: 4px 8px; }
+    main { padding: 16px 14px 80px; }
+    .card { padding: 20px 18px 18px; border-radius: 12px; }
+    .question { font-size: 15px; }
+    .btn { padding: 14px 12px; font-size: 14px; min-height: 52px; }
+    .btn-reveal { font-size: 16px; min-height: 58px; }
+    .answer-box { font-size: 14px; }
+    .answer-box .value { font-size: 15px; }
+    .progress-wrap { gap: 8px; }
+    .progress-text { font-size: 12px; }
+    .score-pill { font-size: 12px; }
+    .btn-shuffle { padding: 7px 10px; font-size: 11px; }
+    .kbd-hint { display: none; }
+    .swipe-hint { display: block; }
+    .result-score { font-size: 64px; }
+    .result-bar-name { font-size: 11px; width: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KINYU<span>2Q</span></div>
+  <div class="category-bar" id="catBar"></div>
+</header>
+
+<main>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text" id="progressText">0 / 0</div>
+    <div class="score-pill">
+      <span class="ok" id="scoreOk">✓ 0</span>
+      <span class="ng" id="scoreNg">✗ 0</span>
+    </div>
+    <button class="btn btn-shuffle" onclick="shuffle()">🔀 シャッフル</button>
+  </div>
+
+  <div id="quiz-area"></div>
+  <div id="result-screen"></div>
+  <div class="kbd-hint">
+    <kbd>Space</kbd> 答えを見る &nbsp; <kbd>→</kbd> 次へ &nbsp; <kbd>O</kbd> 正解 &nbsp; <kbd>X</kbd> 不正解
+  </div>
+  <div class="swipe-hint">タップして答えを表示 ／ 右スワイプ → 正解　左スワイプ → 不正解</div>
+</main>
+
+<script>
+// ── スワイプ操作（スマホ） ──
+let touchStartX = 0, touchStartY = 0;
+document.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (current >= questions.length) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return;
+  if (!revealed) return;
+  if (dx > 60) mark(true);
+  else if (dx < -60) mark(false);
+}, { passive: true });
+// ════════════════════════════════════════
+// 問題データ（80問）
+// ════════════════════════════════════════
+const ALL_Q = [
+  // ── 相続人・相続分 ──
+  { cat:"相続人", diff:"easy",
+    q:"相続人の順位は？（第1・2・3順位）",
+    a:"第1：子（孫・ひ孫まで代襲）/ 第2：直系尊属（親・祖父母）/ 第3：兄弟姉妹（甥姪まで代襲）",
+    sub:"配偶者は常に相続人（順位なし）。内縁の妻は対象外。" },
+
+  { cat:"相続人", diff:"normal",
+    q:"兄弟姉妹の代襲相続は何代まで認められる？",
+    a:"1代限り（甥・姪まで）",
+    sub:"子の代襲は孫・ひ孫と無制限。兄弟姉妹だけ1代限りで異なる。",
+    goryo:"「兄妹は1代でおしまい、子は無制限」" },
+
+  { cat:"相続人", diff:"normal",
+    q:"相続放棄をした者の子は代襲相続人になれる？",
+    a:"なれない（代襲不可）",
+    sub:"欠格・廃除の場合は代襲OK。放棄は代襲不可。" },
+
+  { cat:"相続人", diff:"normal",
+    q:"養子の基礎控除算入制限：実子がいる場合は何人まで？",
+    a:"1人まで",
+    sub:"実子なし→2人まで。実際の相続権には人数制限なし（あくまで基礎控除の算入制限）。" },
+
+  { cat:"相続人", diff:"easy",
+    q:"配偶者＋子が相続人の場合の法定相続分は？",
+    a:"配偶者 1/2　／　子 1/2（人数で按分）",
+    goryo:"「半々（ハンハン）」" },
+
+  { cat:"相続人", diff:"easy",
+    q:"配偶者＋直系尊属が相続人の場合の法定相続分は？",
+    a:"配偶者 2/3　／　直系尊属 1/3（人数で按分）",
+    goryo:"「配偶者が2/3でにぶんのいち（1/3）」" },
+
+  { cat:"相続人", diff:"easy",
+    q:"配偶者＋兄弟姉妹が相続人の場合の法定相続分は？",
+    a:"配偶者 3/4　／　兄弟姉妹 1/4（人数で按分）",
+    goryo:"「配偶者が3/4でさんしぶん（1/4）」" },
+
+  // ── 遺言・遺留分 ──
+  { cat:"遺言・遺留分", diff:"easy",
+    q:"3種類の遺言のうち、検認が不要なのは？",
+    a:"公正証書遺言（公証人が作成するため）",
+    sub:"自筆証書・秘密証書遺言は検認必要。法務局保管の自筆証書も検認不要。" },
+
+  { cat:"遺言・遺留分", diff:"normal",
+    q:"自筆証書遺言の財産目録はPCで作成しても有効？",
+    a:"有効（財産目録はPC作成＋押印でOK）",
+    sub:"ただし遺言本文・日付・氏名は自書が必要。目録のみ例外。" },
+
+  { cat:"遺言・遺留分", diff:"hard",
+    q:"遺留分の計算式は？（❌頻出ミス注意）",
+    a:"財産全体 × 基礎割合（1/3 or 1/2）× 法定相続分",
+    sub:"❌「法定相続分 × 3/1」は逆！基礎割合を先に乗じる。",
+    goryo:"「サン（1/3）かニ（1/2）かけてから法定相続分」" },
+
+  { cat:"遺言・遺留分", diff:"normal",
+    q:"遺留分の基礎割合：直系尊属のみが相続人の場合は？",
+    a:"1/3（それ以外はすべて 1/2）",
+    goryo:"「直系だけなら薄い（1/3）、それ以外は厚い（1/2）」" },
+
+  { cat:"遺言・遺留分", diff:"easy",
+    q:"兄弟姉妹には遺留分があるか？",
+    a:"なし",
+    sub:"遺留分権利者：配偶者・子（代襲含む）・直系尊属のみ。兄弟姉妹は対象外。" },
+
+  { cat:"遺言・遺留分", diff:"normal",
+    q:"遺留分侵害額請求の消滅時効期間は？",
+    a:"侵害を知った時から1年（相続開始から10年で絶対的消滅）",
+    sub:"請求は相手方への意思表示のみでOK（訴訟不要）。" },
+
+  { cat:"遺言・遺留分", diff:"hard",
+    q:"除外合意・固定合意の確認先（提出先）はどこ？",
+    a:"経済産業大臣（確認）＋家庭裁判所（許可）の両方",
+    sub:"要件：3年以上事業継続＋議決権の過半数保有。都道府県知事は事業承継税制の計画提出先（別物！）" },
+
+  // ── 相続税 ──
+  { cat:"相続税", diff:"easy",
+    q:"相続税の基礎控除額の計算式は？",
+    a:"3,000万円 ＋ 600万円 × 法定相続人数",
+    goryo:"「サン（3000）＋ロク（600）で基礎控除」" },
+
+  { cat:"相続税", diff:"easy",
+    q:"相続税の申告期限はいつまで？",
+    a:"相続の開始を知った日の翌日から10ヶ月以内",
+    goryo:"「十月十日（とつきとおか）＝赤ちゃんが生まれるまで」" },
+
+  { cat:"相続税", diff:"normal",
+    q:"相続税の申告先はどこか？",
+    a:"被相続人の死亡時の住所地を管轄する税務署",
+    sub:"相続人の住所地ではない点に注意。" },
+
+  { cat:"相続税", diff:"easy",
+    q:"生命保険金の非課税枠は？",
+    a:"500万円 × 法定相続人数",
+    goryo:"「ゴーゴー（55）で非課税」退職金も同じ枠（各別）" },
+
+  { cat:"相続税", diff:"normal",
+    q:"死亡後3年以内に支払われた退職手当金の課税区分は？",
+    a:"相続税（みなし相続財産）",
+    sub:"非課税枠：500万円×法定相続人数。3年超は所得税（一時所得）。" },
+
+  { cat:"相続税", diff:"normal",
+    q:"業務上死亡の弔慰金の非課税枠は？",
+    a:"普通給与の36ヶ月分（3年分）",
+    goryo:"「業務上はさんねん（36ヶ月）、業務外は半年（6ヶ月）」" },
+
+  { cat:"相続税", diff:"hard",
+    q:"生前贈与加算：相続開始前何年以内の贈与が加算対象か？（2024年改正後）",
+    a:"7年以内（令和6年1月1日以降の贈与から段階的に延長）",
+    sub:"改正前は3年。加算は贈与時の価額。財産を取得しない者には加算なし。" },
+
+  { cat:"相続税", diff:"easy",
+    q:"相続税の延納が認められる条件と最長期間は？",
+    a:"税額10万円超かつ納付が困難な場合、最長20年",
+    goryo:"「ハタチ（20年）まで待って」" },
+
+  { cat:"相続税", diff:"hard",
+    q:"小規模宅地等の特例：0円でも申告は必要か？",
+    a:"必要（申告によって初めて特例が適用される）",
+    sub:"「0円だから申告不要」は❌頻出ミス。" },
+
+  { cat:"相続税", diff:"normal",
+    q:"特定居住用宅地等の上限面積と減額割合は？",
+    a:"330㎡、80%減額",
+    goryo:"「さんさんまる（330）、はちじゅう（80%）」" },
+
+  { cat:"相続税", diff:"normal",
+    q:"貸付事業用宅地等の上限面積と減額割合は？",
+    a:"200㎡、50%減額",
+    sub:"特定居住用・特定事業用は80%、貸付だけ50%。" },
+
+  { cat:"相続税", diff:"normal",
+    q:"死亡保険金：契約者＝被保険者、受取人＝相続人の場合の課税区分は？",
+    a:"相続税",
+    sub:"受取人が保険料を負担していた場合→所得税。第三者負担→贈与税。" },
+
+  // ── 贈与税 ──
+  { cat:"贈与税", diff:"easy",
+    q:"暦年課税の基礎控除額は？",
+    a:"110万円/年",
+    sub:"毎年リセット。110万円以下なら申告不要。" },
+
+  { cat:"贈与税", diff:"normal",
+    q:"相続時精算課税：一度選択したら暦年課税に戻れる？",
+    a:"戻れない（取消不可）",
+    sub:"選択は贈与者ごとに管理。別の贈与者からは暦年課税OK。",
+    goryo:"「精算課税は一生涯（いっしょうがい）」" },
+
+  { cat:"贈与税", diff:"normal",
+    q:"相続時精算課税の非課税枠（累計）は？",
+    a:"2,500万円（超過部分に一律20%）",
+    sub:"2024年から毎年110万円の基礎控除も追加。" },
+
+  { cat:"贈与税", diff:"hard",
+    q:"特例贈与財産（税率有利）の要件を2つ答えよ",
+    a:"①受贈者が贈与年1月1日時点で18歳以上 ②直系尊属（父母・祖父母）からの贈与",
+    sub:"兄弟姉妹からの贈与は一般贈与財産（税率不利）。" },
+
+  { cat:"贈与税", diff:"normal",
+    q:"法人から個人への贈与の課税区分は？",
+    a:"所得税（給与所得または一時所得）",
+    sub:"贈与税は個人間にのみ課税。法人→個人は所得税の対象。" },
+
+  // ── 不動産 ──
+  { cat:"不動産", diff:"normal",
+    q:"貸宅地の評価式は？",
+    a:"自用地評価額 × (1 − 借地権割合)",
+    sub:"土地を貸し、建物は他者所有の場合。" },
+
+  { cat:"不動産", diff:"hard",
+    q:"貸家建付地の評価式は？",
+    a:"自用地評価額 × (1 − 借地権割合 × 借家権割合 × 賃貸割合)",
+    sub:"土地も建物も所有し建物を賃貸中の場合。" },
+
+  { cat:"不動産", diff:"easy",
+    q:"使用貸借（無償）で貸している土地に借地権は発生するか？",
+    a:"発生しない（自用地と同じ評価）",
+    goryo:"「タダでは借地権はもらえない」" },
+
+  { cat:"不動産", diff:"normal",
+    q:"路線価方式の正面路線価の決め方は？",
+    a:"路線価 × 奥行補正率が最も高い（大きい）路線",
+    sub:"単純に路線価が高い路線ではない点に注意。" },
+
+  { cat:"不動産", diff:"normal",
+    q:"不動産の取得費：維持管理費（修繕費等）は取得費・譲渡費のどちらに算入できる？",
+    a:"どちらにも算入できない（×両方）",
+    sub:"仲介手数料は取得費・譲渡費どちらにもOK。" },
+
+  { cat:"不動産", diff:"normal",
+    q:"取得費不明または5%未満の場合、概算取得費はいくら？",
+    a:"譲渡収入額の5%",
+    goryo:"「ゴパーセントはざっくりOK」" },
+
+  { cat:"不動産", diff:"normal",
+    q:"購入（売買）した不動産の取得日は？",
+    a:"引渡日 または 売買契約効力発生日（選択可）",
+    sub:"自己建設の場合は引渡日のみ（選択不可）。" },
+
+  { cat:"不動産", diff:"normal",
+    q:"相続・贈与で取得した不動産の取得費・取得日は？",
+    a:"前所有者（被相続人・贈与者）の取得費・取得日を引き継ぐ",
+    sub:"相続税の課税価格に算入された分の相続税を取得費に加算できる（取得費加算の特例）。" },
+
+  { cat:"不動産", diff:"normal",
+    q:"建物の取得費（原則）の計算式は？",
+    a:"取得に要した金額 ＋ 設備・改良費 − 所有期間中の減価償却費",
+    sub:"使用開始前の利子やリフォーム費は取得費に算入OK。" },
+
+  { cat:"不動産", diff:"hard",
+    q:"合併による不動産取得は不動産取得税の課税対象か？",
+    a:"非課税（合併は包括承継のため）",
+    sub:"分割・現物出資等も原則非課税。売買・贈与・交換は課税。" },
+
+  // ── 株式・会社法 ──
+  { cat:"株式・会社法", diff:"normal",
+    q:"公開会社の定義は？",
+    a:"株式の一部でも譲渡制限がない会社（全部制限があれば非公開会社）",
+    sub:"中小企業の多くは全株式に譲渡制限→非公開会社。" },
+
+  { cat:"株式・会社法", diff:"hard",
+    q:"❌自己株式取得のみなし配当の計算式は？（修正ポイント）",
+    a:"みなし配当 ＝ 取得価額 − 資本金等の額",
+    sub:"譲渡所得 ＝ 資本金等の額 − 株主の取得費。記載と逆になりやすい頻出ミス！" },
+
+  { cat:"株式・会社法", diff:"normal",
+    q:"受取配当金の益金不算入割合：持株比率が5%超〜1/3以下の場合は？",
+    a:"50%（その他株式等）",
+    sub:"完全子法人・関連法人(1/3超)は100%。5%以下は20%。",
+    goryo:"「完全・関連は全額、少数は半分、5%以下は2割」" },
+
+  { cat:"株式・会社法", diff:"normal",
+    q:"受取配当金の益金不算入割合：持株比率が100%の場合は？",
+    a:"100%（完全子法人株式等）",
+    sub:"完全支配関係：100%。関連法人（1/3超）：100%。" },
+
+  { cat:"株式・会社法", diff:"hard",
+    q:"事業承継税制（複数後継者）の要件は？",
+    a:"各後継者が議決権10%以上保有 かつ 後継者グループ内で最多議決権",
+    sub:"計画の提出先：都道府県知事（特例承継計画）。" },
+
+  { cat:"株式・会社法", diff:"hard",
+    q:"後継遺贈型受益者連続信託：信託は何年で終了する？",
+    a:"信託設定後30年経過後の次の受益者の代で終了（30年ルール）",
+    sub:"無制限ではない。孫以降への連続指定も30年ルールの制約あり。" },
+
+  // ── M&A・組織再編 ──
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"株式交換・株式移転・株式交付の違いを一言で。",
+    a:"交換→既存会社が完全親 / 移転→新設会社が完全親 / 交付→既存会社が親（完全でない）",
+    goryo:"「交換→既存、移転→新設、交付→完全でない」" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"事業譲渡に消費税はかかる？",
+    a:"かかる（課税取引）",
+    sub:"合併・会社分割・株式交換等の組織再編は非課税。事業譲渡だけ課税＋印紙が必要。" },
+
+  { cat:"M&A・組織再編", diff:"hard",
+    q:"会社分割と事業譲渡で、従業員の取り扱いはどう違う？",
+    a:"会社分割：労働契約承継法に基づく手続き必要（通知・異議申出の機会付与）/ 事業譲渡：個別に同意・転籍契約が必要（労働契約承継法の適用なし）",
+    sub:"吸収合併は従業員が自動承継（個別同意不要）。" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"M&Aのプロセスで独占交渉期間（LOI後）の目安は？",
+    a:"2〜6ヶ月",
+    sub:"LOI＝意向表明書（Letter of Intent）。独占交渉期間中はDD（デューデリジェンス）を実施。" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"大量保有報告書の提出義務が発生する持株比率と期限は？",
+    a:"5%超の保有で5営業日以内に内閣総理大臣へ提出",
+    sub:"変更報告書：保有割合が1%以上変動した場合に3営業日以内。" },
+
+  { cat:"M&A・組織再編", diff:"hard",
+    q:"のれん（資産調整勘定）の償却期間は？",
+    a:"60ヶ月（5年）均等償却",
+    goryo:"「ロクジュウ（60）回払い＝5年ローン」" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"EV（事業価値）の計算式は？",
+    a:"時価総額 ＋ 有利子負債 − 現預金",
+    sub:"株式価値（エクイティ）＝ 企業価値 − 有利子負債。" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"マーケットアプローチの代表的な倍率指標は？",
+    a:"EV / EBITDA倍率（上場類似会社比較法）",
+    sub:"EBITDAは税引前・利払い前・償却前利益。" },
+
+  { cat:"M&A・組織再編", diff:"hard",
+    q:"実質的退職と認定される変化を3つ答えよ",
+    a:"①常勤取締役→非常勤　②取締役→監査役　③報酬が50%以上減少",
+    sub:"「代表権の返上のみ」は実質退職と認定されない（損金算入不可）。" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"役員退職金の功績倍率：代表取締役と平取締役の目安は？",
+    a:"代表取締役：最大3倍 ／ 平取締役：最大2倍",
+    goryo:"「社長はトリプル（3）、平取はダブル（2）」" },
+
+  { cat:"M&A・組織再編", diff:"hard",
+    q:"勤続5年以下の特定役員の退職所得課税はどうなる？",
+    a:"1/2課税なし（フル累進課税）→最高55%の税率がそのまま適用",
+    goryo:"「ゴネン以下はフル課税」",
+    sub:"通常の退職所得は（収入−退職所得控除）×1/2に課税。特定役員はこの優遇なし。" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"株式取得が禁止される期間は計画届出受理後何日間？",
+    a:"30日間",
+    sub:"公正取引委員会への事前届出が必要な場合、この期間中は取得できない。" },
+
+  { cat:"M&A・組織再編", diff:"normal",
+    q:"年買法の計算式は？",
+    a:"純資産価値 ＋ 営業利益 × 係数（2〜5年分）",
+    sub:"中小企業のM&Aで最もよく使われる実務的な評価手法。" },
+
+  // ── 特例有限会社 ──
+  { cat:"株式・会社法", diff:"hard",
+    q:"特例有限会社を株式会社に移行する際の手続きは？",
+    a:"商号変更として扱われる（特例有限会社の解散と株式会社の設立が同時に行われる）",
+    sub:"移行後は株式会社のすべての規定が適用される。" },
+
+  { cat:"株式・会社法", diff:"normal",
+    q:"特例有限会社の株式譲渡制限はどうなっている？",
+    a:"必ず譲渡制限が付いており変更不可",
+    sub:"すべての特例有限会社は非公開会社。役員任期の定めなし（定款があれば別）。" },
+
+  // ── ファクトチェック頻出 ──
+  { cat:"頻出ミス", diff:"hard",
+    q:"「遺留分 ＝ 法定相続分 × 2分の1（または3分の1）」この記述は正しい？",
+    a:"❌ 誤り。正しくは「財産全体 × 基礎割合 × 法定相続分」",
+    sub:"基礎割合（1/2 or 1/3）は財産全体に対してかけるもの。分子と分母の位置に注意。" },
+
+  { cat:"頻出ミス", diff:"hard",
+    q:"「みなし配当＝旧額面−取得株価」この記述は正しい？",
+    a:"❌ 誤り。正しくは「みなし配当＝取得価額−資本金等の額（旧額面相当）」",
+    sub:"超過部分がみなし配当。資本金等の額相当部分は譲渡所得扱い。" },
+
+  { cat:"頻出ミス", diff:"normal",
+    q:"「相続税は被相続人の住所地の税務署に10ヶ月以内に申告する。0円でも申告が必要な場合がある」正しい？",
+    a:"✅ 正しい",
+    sub:"小規模宅地等の特例・配偶者の税額軽減などは申告が要件。0円でも申告必須。" },
+
+  { cat:"頻出ミス", diff:"normal",
+    q:"「非上場株式と上場株式の譲渡損は損益通算できる」正しい？",
+    a:"❌ 誤り。非上場と上場の譲渡損益は通算不可（区分が異なる）",
+    sub:"上場株式の譲渡損は上場株式の配当所得（申告分離）と通算可。" },
+
+  { cat:"頻出ミス", diff:"hard",
+    q:"「使用貸借（無償）で土地を貸している場合、借地権が発生し評価が下がる」正しい？",
+    a:"❌ 誤り。無償では借地権は発生しない→自用地と同じ評価（減額なし）",
+    goryo:"「タダでは借地権はもらえない」" },
+
+  { cat:"頻出ミス", diff:"normal",
+    q:"「相続時精算課税を選んでも、翌年以降は暦年課税に切り替えられる」正しい？",
+    a:"❌ 誤り。一度選択したら取消不可。その贈与者からの贈与はずっと精算課税。" },
+
+  { cat:"頻出ミス", diff:"normal",
+    q:"「事業承継税制の計画は経済産業大臣に提出する」正しい？",
+    a:"❌ 誤り。都道府県知事に提出（特例承継計画）",
+    sub:"経済産業大臣は除外合意・固定合意の確認先。混同に注意。" },
+
+  { cat:"頻出ミス", diff:"hard",
+    q:"「合併は消費税の課税対象となる」正しい？",
+    a:"❌ 誤り。合併・分割・株式交換等の組織再編は消費税非課税",
+    sub:"事業譲渡のみ消費税課税＋印紙必要。組織再編は非課税＋印紙不要。" },
+
+  { cat:"頻出ミス", diff:"normal",
+    q:"「後継遺贈型受益者連続信託は永遠に受益者を連続指定できる」正しい？",
+    a:"❌ 誤り。信託設定後30年経過後の次の受益者の代で終了（30年ルール）",
+    goryo:"「連続信託は30年でおしまい」" },
+
+  { cat:"頻出ミス", diff:"hard",
+    q:"「代表取締役が代表権を返上しただけでは実質的退職とは認められない」正しい？",
+    a:"✅ 正しい（損金算入できない）",
+    sub:"実質退職の要件：①常勤→非常勤 ②取締役→監査役 ③報酬50%以上減少 のいずれか。" },
+
+  { cat:"頻出ミス", diff:"normal",
+    q:"「弔慰金の非課税枠は業務上・外ともに普通給与の6ヶ月分」正しい？",
+    a:"❌ 誤り。業務上は36ヶ月分（3年分）、業務外は6ヶ月分",
+    goryo:"「業務上はさんねん（3年）、業務外は半年（6ヶ月）」" },
+];
+
+// ════════════════════════════════════════
+// State
+// ════════════════════════════════════════
+let questions = [...ALL_Q];
+let current = 0;
+let revealed = false;
+let correct = 0;
+let wrong = 0;
+let selectedCat = "全て";
+const catStats = {};
+
+function getCategories() {
+  const cats = [...new Set(ALL_Q.map(q => q.cat))];
+  return ["全て", ...cats];
+}
+
+function filterQuestions() {
+  questions = selectedCat === "全て"
+    ? [...ALL_Q]
+    : ALL_Q.filter(q => q.cat === selectedCat);
+  current = 0; revealed = false; correct = 0; wrong = 0;
+  render();
+}
+
+function shuffle() {
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
+  current = 0; revealed = false; correct = 0; wrong = 0;
+  render();
+}
+
+// ════════════════════════════════════════
+// Render
+// ════════════════════════════════════════
+function render() {
+  const qa = document.getElementById('quiz-area');
+  const rs = document.getElementById('result-screen');
+
+  updateProgress();
+
+  if (current >= questions.length) {
+    qa.innerHTML = '';
+    rs.classList.add('show');
+    showResult();
+    return;
+  }
+  rs.classList.remove('show');
+
+  const q = questions[current];
+  const diffLabel = { easy: "基礎", normal: "標準", hard: "難" }[q.diff];
+
+  qa.innerHTML = `
+    <div class="card" id="qcard">
+      <div class="q-meta">
+        <span class="q-num">Q${current + 1}</span>
+        <span class="cat-tag">${q.cat}</span>
+        <span class="diff ${q.diff}">${diffLabel}</span>
+      </div>
+      <div class="question">${q.q}</div>
+      <div class="answer-area" id="answerArea">
+        <div class="answer-box">
+          <span class="label">ANSWER</span>
+          <div class="value">${q.a}</div>
+          ${q.sub ? `<div class="sub">${q.sub}</div>` : ''}
+        </div>
+        ${q.goryo ? `<div class="goryo-box">${q.goryo}</div>` : ''}
+        <div class="btn-row">
+          <button class="btn btn-ok" onclick="mark(true)">✓ 正解</button>
+          <button class="btn btn-ng" onclick="mark(false)">✗ 不正解</button>
+        </div>
+      </div>
+      <div id="revealBtnWrap">
+        <div class="btn-row">
+          <button class="btn btn-reveal" onclick="revealAnswer()">▶ 答えを見る</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function revealAnswer() {
+  revealed = true;
+  document.getElementById('answerArea').classList.add('open');
+  document.getElementById('revealBtnWrap').style.display = 'none';
+}
+
+function mark(isCorrect) {
+  if (isCorrect) { correct++; } else { wrong++; }
+  const card = document.getElementById('qcard');
+  card.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  // 統計
+  const cat = questions[current].cat;
+  if (!catStats[cat]) catStats[cat] = { ok: 0, ng: 0 };
+  isCorrect ? catStats[cat].ok++ : catStats[cat].ng++;
+
+  setTimeout(() => {
+    current++;
+    revealed = false;
+    render();
+  }, 600);
+}
+
+function updateProgress() {
+  const total = questions.length;
+  const done = Math.min(current, total);
+  const pct = total > 0 ? (done / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total}`;
+  document.getElementById('scoreOk').textContent = `✓ ${correct}`;
+  document.getElementById('scoreNg').textContent = `✗ ${wrong}`;
+}
+
+function showResult() {
+  const rs = document.getElementById('result-screen');
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+
+  // カテゴリ別集計
+  let barsHTML = '';
+  Object.entries(catStats).forEach(([cat, s]) => {
+    const t = s.ok + s.ng;
+    const p = t > 0 ? Math.round(s.ok / t * 100) : 0;
+    const col = p >= 80 ? '#3dd68c' : p >= 60 ? '#ffc857' : '#ff5c5c';
+    barsHTML += `
+      <div class="result-bar-row">
+        <div class="result-bar-name">${cat}</div>
+        <div class="result-bar-bg"><div class="result-bar-fill" style="width:${p}%;background:${col}"></div></div>
+        <div class="result-bar-pct">${p}%</div>
+      </div>`;
+  });
+
+  const comment = pct >= 90 ? "🏆 完璧！試験本番もOK" :
+                  pct >= 70 ? "💪 あと一歩。苦手分野を重点的に" :
+                              "📖 基礎から再確認しよう";
+
+  rs.innerHTML = `
+    <div style="color:var(--muted);font-size:13px">最終スコア</div>
+    <div class="result-score">${pct}<span style="font-size:32px">%</span></div>
+    <div class="result-label">${correct} 問正解 / ${total} 問中　　${comment}</div>
+    <div class="result-bars">${barsHTML}</div>
+    <button class="btn-restart" onclick="restart()">🔄 もう一度チャレンジ</button>
+  `;
+}
+
+function restart() {
+  current = 0; revealed = false; correct = 0; wrong = 0;
+  Object.keys(catStats).forEach(k => delete catStats[k]);
+  filterQuestions();
+}
+
+// ════════════════════════════════════════
+// カテゴリボタン生成
+// ════════════════════════════════════════
+function buildCatBar() {
+  const bar = document.getElementById('catBar');
+  getCategories().forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat === selectedCat ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      selectedCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterQuestions();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+// ════════════════════════════════════════
+// キーボードショートカット
+// ════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (current >= questions.length) return;
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    if (!revealed) revealAnswer();
+  } else if (e.key === 'ArrowRight') {
+    if (revealed) mark(true);
+  } else if ((e.key === 'o' || e.key === 'O') && revealed) {
+    mark(true);
+  } else if ((e.key === 'x' || e.key === 'X') && revealed) {
+    mark(false);
+  }
+});
+
+// ════════════════════════════════════════
+// Init
+// ════════════════════════════════════════
+buildCatBar();
+render();
+</script>
+</body>
+</html>
